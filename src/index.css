@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-forest: #10251F;
+  --color-emerald: #1E4034;
+  --color-sand: #E9DFC9;
+  --color-gold: #C69B60;
+  --color-cream: #F6F3EB;
+  --color-charcoal: #242A27;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #F6F3EB;
+    color: #242A27;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  /* Refined warm scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #EFEADF;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #C4BBA8;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #1E4034;
+  }
+}
+
+/* Luxury Editorial Card Surfaces */
+.surface-card {
+  background: #FFFDFA;
+  border: 1px solid #E4DAC4;
+  box-shadow: 0 8px 28px rgba(16, 37, 31, 0.06);
+}
+
+.surface-card-soft {
+  background: #EFEADF;
+  border: 1px solid #E0D5BC;
+}
+
+.surface-card-hover {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.surface-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(198, 155, 96, 0.65);
+  box-shadow: 0 20px 44px rgba(16, 37, 31, 0.12);
+}
+
+.glass-hero-panel {
+  background: rgba(16, 37, 31, 0.56);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(233, 223, 201, 0.28);
+}
+
+/* Buttons */
+.btn-primary {
+  background: #10251F;
+  color: #F6F3EB;
+  border: 1px solid #10251F;
+  box-shadow: 0 6px 18px rgba(16, 37, 31, 0.18);
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-primary:hover {
+  background: #1E4034;
+  border-color: #1E4034;
+  box-shadow: 0 10px 24px rgba(16, 37, 31, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-gold {
+  background: #C69B60;
+  color: #10251F;
+  border: 1px solid #C69B60;
+  box-shadow: 0 6px 20px rgba(198, 155, 96, 0.28);
+  transition: all 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-gold:hover {
+  background: #D4AC73;
+  border-color: #D4AC73;
+  transform: translateY(-1px);
+}
+
+.btn-secondary-cream {
+  background: #F6F3EB;
+  color: #10251F;
+  border: 1px solid #D8CCB2;
+  transition: all 200ms ease;
+}
+
+.btn-secondary-cream:hover {
+  background: #E9DFC9;
+  border-color: #C69B60;
+}
+
+/* Editorial warm styling for OpenStreetMap Leaflet tiles */
+.nearnest-map .leaflet-tile-pane {
+  filter: saturate(0.72) contrast(0.96) sepia(0.14) brightness(0.99);
+}
+
+.nearnest-map .leaflet-control-zoom {
+  border: 1px solid #D8CCB2 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(16, 37, 31, 0.14) !important;
+}
+
+.nearnest-map .leaflet-control-zoom a {
+  background-color: rgba(255, 253, 250, 0.96) !important;
+  color: #10251F !important;
+  border-bottom: 1px solid #E4DAC4 !important;
+}
+
+.nearnest-map .leaflet-control-zoom a:hover {
+  background-color: #E9DFC9 !important;
+}
+
+.nearnest-map .leaflet-control-attribution {
+  background: rgba(246, 243, 235, 0.88) !important;
+  color: #53605A !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.nearnest-map .leaflet-control-attribution a {
+  color: #1E4034 !important;
+  font-weight: 500;
+}
+
+.nearnest-map .leaflet-popup-content-wrapper {
+  background: #FFFDFA;
+  color: #242A27;
+  border: 1px solid #E4DAC4;
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(16, 37, 31, 0.22);
+  padding: 2px;
+}
+
+.nearnest-map .leaflet-popup-tip {
+  background: #FFFDFA;
+  border: 1px solid #E4DAC4;
+}
+
+.nearnest-map .leaflet-popup-close-button {
+  color: #6B7771 !important;
+  padding: 8px 10px !important;
+}
+
+.nearnest-map .leaflet-popup-close-button:hover {
+  color: #10251F !important;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.user-marker-pulse {
+  animation: pulseRing 2.2s ease-out infinite;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Editorial horizontal shimmer loader */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-cream {
+  background: linear-gradient(90deg, #EFEADF 25%, #E5DCC6 50%, #EFEADF 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Hide horizontal scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
