@@ -12,6 +12,7 @@ import {
   Map,
   Camera,
   ArrowUpRight,
+  CheckCircle2,
 } from 'lucide-react'
 import CategoryIcon from './CategoryIcon'
 import { EntryTicketCardStrip } from './EntryFeeInfo'
@@ -31,6 +32,8 @@ export default function PlaceCard({
     location,
     isFavourite,
     toggleFavourite,
+    isVisited,
+    toggleVisited,
     isInTrip,
     addToTrip,
     removeFromTrip,
@@ -321,6 +324,23 @@ export default function PlaceCard({
               <Map className="h-3.5 w-3.5 text-[#1E4034]" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              toggleVisited(place)
+            }}
+            aria-label={isVisited(place.id) ? 'Marked as visited' : 'Mark as visited'}
+            title={isVisited(place.id) ? 'Visited (click to undo)' : 'Mark as Visited'}
+            className={`inline-flex h-9.5 w-9.5 shrink-0 items-center justify-center rounded-full border transition ${
+              isVisited(place.id)
+                ? 'border-emerald-700 bg-emerald-700 text-white'
+                : 'border-[#D8CCB2] bg-[#F6F3EB] text-[#10251F] hover:border-emerald-600 hover:bg-emerald-50'
+            }`}
+          >
+            <CheckCircle2 className="h-4 w-4" />
+          </button>
 
           <button
             type="button"

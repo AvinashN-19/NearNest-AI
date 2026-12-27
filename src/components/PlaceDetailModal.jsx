@@ -18,6 +18,7 @@ import {
   UtensilsCrossed,
   Info,
   BookOpen,
+  CheckCircle2,
 } from 'lucide-react'
 import CategoryIcon from './CategoryIcon'
 import InteractiveMap from './InteractiveMap'
@@ -46,6 +47,8 @@ export default function PlaceDetailModal() {
     locationError,
     isFavourite,
     toggleFavourite,
+    isVisited,
+    toggleVisited,
     isInTrip,
     addToTrip,
     removeFromTrip,
@@ -320,6 +323,18 @@ export default function PlaceDetailModal() {
                 >
                   <Heart className={`h-3.5 w-3.5 ${fav ? 'fill-[#C69B60] text-[#C69B60]' : ''}`} />
                   {fav ? 'Saved to Favourites' : 'Add to Favourites'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleVisited(place)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
+                    isVisited(place.id)
+                      ? 'border-emerald-700 bg-emerald-700 text-white'
+                      : 'border-[#D8CCB2] bg-[#FFFDFA] text-[#10251F] hover:border-emerald-600 hover:bg-emerald-50'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {isVisited(place.id) ? 'Visited' : 'Mark Visited'}
                 </button>
                 <button
                   type="button"

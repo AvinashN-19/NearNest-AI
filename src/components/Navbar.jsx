@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { Menu, X, Compass, ShieldAlert } from 'lucide-react'
+import { Menu, X, Compass, ShieldAlert, User } from 'lucide-react'
 import Logo from './Logo'
 import { useApp } from '../context/AppContext'
+import { useAuth } from '../context/AuthContext'
 
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
@@ -17,7 +18,10 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { favourites, tripStops } = useApp()
+  const { isAuthenticated, profile, user } = useAuth()
   const { pathname } = useLocation()
+  const accountLabel =
+    (profile?.full_name || user?.user_metadata?.full_name || '').split(' ')[0] || 'Account'
 
   const isHeroOverlay = pathname === '/' && !scrolled && !menuOpen
 
@@ -78,8 +82,15 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Prominent Emergency + Explore CTAs */}
+        {/* Prominent Emergency + Account + Explore CTAs */}
         <div className="hidden lg:flex items-center gap-2">
+          <Link
+            to={isAuthenticated ? '/account' : '/login'}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E9DFC9]/35 bg-white/8 px-3.5 py-2.5 text-[13px] font-medium text-[#F6F3EB] hover:bg-white/15 transition"
+          >
+            <User className="h-3.5 w-3.5 text-[#C69B60]" />
+            <span>{isAuthenticated ? accountLabel : 'Sign In'}</span>
+          </Link>
           <Link
             to="/emergency"
             className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2.5 text-[13px] font-bold tracking-wide text-white shadow hover:bg-red-700 transition"
@@ -142,8 +153,15 @@ export default function Navbar() {
             })}
           </div>
           <Link
+            to={isAuthenticated ? '/account' : '/login'}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-[#E9DFC9]/35 bg-white/10 py-3 text-sm font-semibold text-[#F6F3EB] hover:bg-white/15 transition"
+          >
+            <User className="h-4 w-4 text-[#C69B60]" />
+            {isAuthenticated ? `My Account (${accountLabel})` : 'Sign In / Register'}
+          </Link>
+          <Link
             to="/emergency"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-red-600 py-3 text-sm font-bold text-white hover:bg-red-700 transition"
+            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-full bg-red-600 py-3 text-sm font-bold text-white hover:bg-red-700 transition"
           >
             <ShieldAlert className="h-4 w-4" />
             SOS – Emergency Help

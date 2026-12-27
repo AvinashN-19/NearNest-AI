@@ -1,6 +1,7 @@
 export const STORAGE_KEYS = {
   LOCATION: 'nearnest_location_v1',
   FAVOURITES: 'nearnest_favourites_v1',
+  VISITED: 'nearnest_visited_v1',
   TRIP: 'nearnest_trip_v1',
   TRIP_META: 'nearnest_trip_meta_v1',
   PREFERENCES: 'nearnest_preferences_v1',
