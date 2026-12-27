@@ -3,6 +3,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CORS_HEADERS, getHealthPayload, performTicketSearch } from './ticketCore.js'
+import {
+  getClientIp,
+  getOsmCorsHeaders,
+  performGeocodeReverse,
+  performGeocodeSearch,
+  performOverpassProxy,
+} from './osmCore.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -63,7 +70,8 @@ const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://localhost:${PORT}`)
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, CORS_HEADERS)
+    const cors = reqUrl.pathname.startsWith('/api/osm/') ? getOsmCorsHeaders(req) : CORS_HEADERS
+    res.writeHead(204, cors)
     res.end()
     return
   }
@@ -89,6 +97,50 @@ const server = http.createServer(async (req, res) => {
 
     const { status, payload } = await performTicketSearch(body, { ip })
     sendJson(res, status, payload)
+    return
+  }
+
+  if (req.method === 'POST' && reqUrl.pathname === '/api/osm/overpass') {
+    const osmCors = getOsmCorsHeaders(req)
+    let body
+    try {
+      body = await readJsonBody(req)
+    } catch (err) {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8', ...osmCors })
+      res.end(JSON.stringify({ error: err.message }))
+      return
+    }
+
+    const { status, payload } = await performOverpassProxy(body, { ip: getClientIp(req) })
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...osmCors })
+    res.end(JSON.stringify(payload))
+    return
+  }
+
+  if (req.method === 'GET' && reqUrl.pathname === '/api/osm/geocode') {
+    const osmCors = getOsmCorsHeaders(req)
+    const ip = getClientIp(req)
+
+    const lat = reqUrl.searchParams.get('lat')
+    const lon = reqUrl.searchParams.get('lon')
+    const q = reqUrl.searchParams.get('q')
+
+    if (lat != null && lon != null && lat !== '' && lon !== '') {
+      const { status, payload } = await performGeocodeReverse(lat, lon, { ip })
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...osmCors })
+      res.end(JSON.stringify(payload))
+      return
+    }
+
+    if (q != null && q.trim() !== '') {
+      const { status, payload } = await performGeocodeSearch(q, { ip })
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...osmCors })
+      res.end(JSON.stringify(payload))
+      return
+    }
+
+    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8', ...osmCors })
+    res.end(JSON.stringify({ error: 'Provide either ?q=<place> or ?lat=<lat>&lon=<lon>.' }))
     return
   }
 

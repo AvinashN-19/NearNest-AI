@@ -8,84 +8,69 @@ import {
   roundCoord,
 } from '../utils/geo'
 
-const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-]
+const PROXY_ENDPOINT = '/api/osm/overpass'
+const REQUEST_TIMEOUT_MS = 28000 // Bounded safely within Vercel's 30s function limit
 
-const REQUEST_TIMEOUT_MS = 20000
-
-async function runOverpassQuery(query, externalSignal) {
-  let lastError = null
-
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    if (externalSignal?.aborted) {
-      throw new DOMException('Request aborted', 'AbortError')
-    }
-
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-
-    const onExternalAbort = () => controller.abort()
-    externalSignal?.addEventListener('abort', onExternalAbort, { once: true })
-
-    try {
-      const encoded = encodeURIComponent(query)
-      const useGet = encoded.length < 1800
-
-      // Avoid custom Accept header — overpass-api.de nginx returns HTTP 406 on some Accept headers
-      const res = useGet
-        ? await fetch(`${endpoint}?data=${encoded}`, {
-            method: 'GET',
-            signal: controller.signal,
-          })
-        : await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-            },
-            body: `data=${encoded}`,
-            signal: controller.signal,
-          })
-
-      if (!res.ok) {
-        lastError = new Error(`OpenStreetMap server returned status ${res.status}. Retrying next mirror...`)
-        continue
-      }
-
-      const rawText = await res.text()
-      let json
-      try {
-        json = JSON.parse(rawText)
-      } catch {
-        lastError = new Error('Received invalid response format from OpenStreetMap.')
-        continue
-      }
-
-      if (json && Array.isArray(json.elements)) {
-        return json.elements
-      }
-      lastError = new Error('Unexpected response format from OpenStreetMap.')
-    } catch (err) {
-      if (externalSignal?.aborted) {
-        throw err
-      }
-      lastError =
-        err?.name === 'AbortError'
-          ? new Error('OpenStreetMap request timed out. Please try again or use a smaller radius.')
-          : err
-    } finally {
-      clearTimeout(timeoutId)
-      externalSignal?.removeEventListener('abort', onExternalAbort)
-    }
+/**
+ * Sends Overpass QL queries through NearNest AI's server-side proxy (/api/osm/overpass).
+ * Browsers cannot set the User-Agent header required by public OpenStreetMap servers;
+ * the backend adds a compliant User-Agent, handles mirror failover, and caches responses.
+ */
+async function runOverpassQuery(query, externalSignal, forceRefresh = false) {
+  if (externalSignal?.aborted) {
+    throw new DOMException('Request aborted', 'AbortError')
   }
 
-  throw (
-    lastError ||
-    new Error('OpenStreetMap Overpass API is temporarily busy. Please wait a moment and retry.')
-  )
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('You appear to be offline. Showing saved results when available.')
+  }
+
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
+  const onExternalAbort = () => controller.abort()
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true })
+
+  try {
+    const res = await fetch(PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query, forceRefresh }),
+      signal: controller.signal,
+    })
+
+    let json = null
+    try {
+      json = await res.json()
+    } catch {
+      json = null
+    }
+
+    if (!res.ok) {
+      throw new Error(
+        json?.error || `OpenStreetMap proxy returned status ${res.status}. Please try again.`
+      )
+    }
+
+    if (json && Array.isArray(json.elements)) {
+      return json.elements
+    }
+
+    throw new Error('Unexpected response format from OpenStreetMap proxy.')
+  } catch (err) {
+    if (externalSignal?.aborted) {
+      throw err
+    }
+    if (err?.name === 'AbortError') {
+      throw new Error('OpenStreetMap request timed out. Please try again or use a smaller radius.')
+    }
+    throw err
+  } finally {
+    clearTimeout(timeoutId)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
+  }
 }
 
 function classifyPlaceCategory(tags, group) {
@@ -366,7 +351,7 @@ export async function fetchNearbyPlaces({
     query = buildPlacesQuery(lat, lon, radiusMeters, category)
   }
 
-  const elements = await runOverpassQuery(query, signal)
+  const elements = await runOverpassQuery(query, signal, forceRefresh)
   const normalized = elements
     .map((el) => normalizeElement(el, lat, lon, group))
     .filter(Boolean)
